@@ -72,6 +72,7 @@ Render solo sirve para producción si contratas un plan con **disco persistente*
 | `USER1_NAME`, `USER1_PASSWORD`, `USER1_COLOR` | Primera cuenta (solo se crea si no hay usuarios) | — |
 | `USER2_NAME`, `USER2_PASSWORD`, `USER2_COLOR` | Segunda cuenta | — |
 | `USERS_JSON` | Alternativa JSON a `USER1_*` / `USER2_*` | — |
+| `SYNC_USER_PASSWORDS` | Con `1`, aplica al arrancar las claves de `USER*_PASSWORD` aunque las cuentas ya existan | — |
 | `MAX_UPLOAD_MB` | Tamaño máximo por recuerdo | `150` |
 | `SESSION_DAYS` | Duración de la sesión | `30` |
 

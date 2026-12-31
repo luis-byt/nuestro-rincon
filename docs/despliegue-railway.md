@@ -26,10 +26,13 @@ Railway tiene un plan **Free** que no pide tarjeta y que encaja con esta app sin
 
 ## 2. Añadir el volumen persistente
 
-En el servicio de la app:
+El volumen no se añade desde la pestaña Settings: se crea desde el lienzo del proyecto.
 
-1. **Settings → Volumes → Add Volume** (o botón **+** del lienzo).
-2. Monta el volumen en **`/app/data`**.
+1. Haz **clic derecho en un espacio vacío del lienzo** del proyecto y elige crear un volumen (o pulsa **Ctrl+K** y escribe `volume`).
+2. Cuando pregunte a qué servicio conectarlo, elige el de la app (`nuestro-rincon`).
+3. Escribe como ruta de montaje **`/app/data`** y confirma.
+
+También se puede crear desde el CLI: `railway volume add --mount-path /app/data`.
 
 Todo lo que la app guarde en `DATA_DIR` quedará ahí y sobrevivirá a los redespliegues y a las siestas.
 
@@ -48,8 +51,15 @@ En la pestaña **Variables** del servicio, añade:
 | `USER2_COLOR` | `#3f9b6e` |
 | `MAX_UPLOAD_MB` | `150` |
 | `SESSION_DAYS` | `30` |
+| `SYNC_USER_PASSWORDS` | `1` (opcional, ver abajo) |
 
-No hace falta definir `PORT`: Railway lo inyecta y la app ya lo usa. Las cuentas solo se crean si la base de datos está vacía; si luego migras tu base de datos actual, se conservan las cuentas que ya tienes.
+No hace falta definir `PORT`: Railway lo inyecta y la app ya lo usa.
+
+**Importante con las claves:** las cuentas se crean solo la primera vez, cuando la base de datos no tiene usuarios. Si después cambias `USER1_PASSWORD` o `USER2_PASSWORD`, esas variables **no** modifican una clave que ya existe (así se evita que un cambio de variables pise una clave puesta con `npm run setup`). Para aplicar las claves de las variables a cuentas que ya existen, añade `SYNC_USER_PASSWORDS=1` y redespliega: al arrancar se actualiza la clave (y el color) de las cuentas con esos nombres. Si una cuenta no existe, se crea. Cuando la clave ya sea la correcta puedes quitar `SYNC_USER_PASSWORDS` o dejarlo: cada arranque volverá a poner la clave que tengas en las variables.
+
+Si luego migras tu base de datos local, se conservan las cuentas que ya tienes; con `SYNC_USER_PASSWORDS=1` y las variables puestas, sus claves pasan a ser las de Railway.
+
+Usa claves largas y distintas para cada cuenta: la URL es pública y algo como `12345678` es fácil de adivinar.
 
 Si prefieres hacerlo por CLI:
 
@@ -62,7 +72,7 @@ railway variable set "DATA_DIR=/app/data" "MAX_UPLOAD_MB=150"
 
 ## 4. Generar la URL pública
 
-1. **Settings → Networking → Generate Domain**.
+1. En el servicio: **Settings → Networking → Public Networking → Generate Domain**.
 2. Elige el puerto `3000` si te lo pregunta (normalmente lo detecta solo).
 3. Puedes renombrar el subdominio de Railway para que quede como `https://nuestro-rincon.up.railway.app` desde el propio panel o con:
 

@@ -34,9 +34,15 @@ export function createUser(name, password, color) {
   return db.prepare('SELECT id, name, color, created_at FROM users WHERE name = ?').get(cleanName);
 }
 
-/** Si no hay usuarios todavía, crea los dos cuentas desde variables de entorno. */
+/**
+ * Si no hay usuarios todavía, crea las cuentas desde variables de entorno.
+ * Con SYNC_USER_PASSWORDS=1 también actualiza la clave (y el color) de las cuentas
+ * que ya existen, para poder corregirlas desde el panel de hosting.
+ */
 export function bootstrapUsersFromEnv() {
-  if (listUsers().length > 0) return;
+  const existing = listUsers();
+  const sync = ['1', 'true', 'yes', 'on'].includes(String(process.env.SYNC_USER_PASSWORDS || '').toLowerCase());
+  if (existing.length > 0 && !sync) return;
 
   let envUsers = [];
   if (process.env.USERS_JSON) {
@@ -56,10 +62,28 @@ export function bootstrapUsersFromEnv() {
 
   for (const u of envUsers) {
     try {
-      createUser(u.name, u.password, u.color);
-      console.log(`Cuenta creada: ${u.name}`);
+      if (typeof u.password !== 'string' || u.password.length < 6) {
+        throw new Error('La clave debe tener al menos 6 caracteres');
+      }
+      const name = String(u.name || '').trim();
+      if (!name || name.length > 40) throw new Error('El nombre debe tener entre 1 y 40 caracteres');
+      const found = existing.length ? db.prepare('SELECT id FROM users WHERE name = ?').get(name) : null;
+      if (found) {
+        const safeColor = /^#[0-9a-fA-F]{6}$/.test(u.color || '') ? u.color : null;
+        if (safeColor) {
+          db.prepare('UPDATE users SET password_hash = ?, color = ? WHERE id = ?')
+            .run(hashPassword(u.password), safeColor, found.id);
+        } else {
+          db.prepare('UPDATE users SET password_hash = ? WHERE id = ?')
+            .run(hashPassword(u.password), found.id);
+        }
+        console.log(`Clave actualizada para ${name}`);
+      } else {
+        createUser(name, u.password, u.color);
+        console.log(`Cuenta creada: ${name}`);
+      }
     } catch (err) {
-      console.error(`No se pudo crear la cuenta ${u.name}: ${err.message}`);
+      console.error(`No se pudo guardar la cuenta ${u.name}: ${err.message}`);
     }
   }
 
