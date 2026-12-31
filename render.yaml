@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: nuestro-rincon
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/me
+    envVars:
+      - key: DATA_DIR
+        value: /app/data
+      - key: USER1_NAME
+        sync: false
+      - key: USER1_PASSWORD
+        sync: false
+      - key: USER2_NAME
+        sync: false
+      - key: USER2_PASSWORD
+        sync: false
+      - key: MAX_UPLOAD_MB
+        value: "150"
+    disk:
+      name: rincon-data
+      mountPath: /app/data
+      sizeGB: 2

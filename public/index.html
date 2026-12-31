@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf6f2">
+  <title>Nuestro Rincón</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Pantalla de acceso -->
+  <main id="login" class="login-screen">
+    <div class="login-card">
+      <div class="login-icon" aria-hidden="true">♡</div>
+      <h1>Nuestro Rincón</h1>
+      <p class="muted">Un lugar pequeño solo para nosotros dos</p>
+      <div class="tricolor-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+
+      <div id="account-picker" class="account-picker"></div>
+
+      <form id="login-form" class="login-form" hidden>
+        <label for="password" class="field-label">Clave de <span id="selected-name"></span></label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Tu clave" required>
+        <p id="login-error" class="error-text" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-full">Entrar</button>
+        <button type="button" id="change-account" class="btn btn-link">Cambiar de cuenta</button>
+      </form>
+
+      <p id="setup-hint" class="setup-hint" hidden>
+        Aún no hay cuentas configuradas. Ejecuta <code>npm run setup</code> o define las variables de entorno
+        <code>USER1_NAME</code>, <code>USER1_PASSWORD</code>, <code>USER2_NAME</code> y <code>USER2_PASSWORD</code>.
+      </p>
+    </div>
+  </main>
+
+  <!-- Aplicación privada -->
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-heart">♡</span> Nuestro Rincón</div>
+      <div class="user-area">
+        <span class="chat-online" title="Los mensajes llegan al instante"><span class="online-dot"></span> En directo</span>
+        <span id="user-badge" class="user-badge"></span>
+        <button id="logout-btn" class="btn btn-ghost btn-sm">Salir</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="memories" role="tab">✦ Recuerdos</button>
+      <button class="tab" data-tab="whatsapp" role="tab">✉ WhatsApp</button>
+      <button class="tab" data-tab="chat" role="tab">♥ Nuestro chat</button>
+    </nav>
+
+    <!-- RECUERDOS -->
+    <section id="tab-memories" class="tab-panel active">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <input id="memory-search" type="search" class="input" placeholder="Buscar en recuerdos...">
+          <button id="new-memory-btn" class="btn btn-primary">+ Añadir recuerdo</button>
+        </div>
+        <div id="memory-filters" class="chips">
+          <button class="chip active" data-type="">Todos</button>
+          <button class="chip" data-type="text">Notas</button>
+          <button class="chip" data-type="image">Fotos</button>
+          <button class="chip" data-type="audio">Audios</button>
+          <button class="chip" data-type="video">Vídeos</button>
+          <button class="chip" data-type="file">Archivos</button>
+        </div>
+      </div>
+      <div id="memory-grid" class="memory-grid"></div>
+      <p id="memory-empty" class="empty-state" hidden>Todavía no hay recuerdos. ¡Añade el primero!</p>
+    </section>
+
+    <!-- WHATSAPP -->
+    <section id="tab-whatsapp" class="tab-panel">
+      <div id="wa-upload-card" class="card inform-card wa-upload-card">
+        <h2>Importar conversación de WhatsApp</h2>
+        <p class="muted">Exporta un chat desde WhatsApp (en Android: <em>Más opciones → Exportar chat</em>; en iPhone: <em>Exportar chat</em>),
+          elige incluir archivos multimedia o no, y sube el <code>.zip</code> resultante. Se importarán los mensajes y sus fotos, audios y vídeos.</p>
+        <label id="wa-dropzone" class="dropzone">
+          <input id="wa-file" type="file" accept=".zip,application/zip" hidden>
+          <span class="dropzone-icon">⇪</span>
+          <span id="wa-dropzone-text">Arrastra el .zip aquí o haz clic para elegirlo</span>
+        </label>
+        <p id="wa-status" class="status-line"></p>
+      </div>
+
+      <div id="wa-imports-wrap" class="card wa-card" hidden>
+        <div id="wa-imports" class="imports-list wa-imports"></div>
+        <div class="toolbar-row wa-tools">
+          <input id="wa-search" type="search" class="input" placeholder="Buscar mensajes..." aria-label="Buscar mensajes">
+          <input id="wa-author" type="search" class="input" placeholder="Filtrar por nombre" aria-label="Filtrar por nombre">
+        </div>
+        <div id="wa-messages" class="chat-log chat-thread wa-log" aria-label="Mensajes importados de WhatsApp"></div>
+        <button id="wa-more" class="btn btn-ghost btn-sm wa-more-btn" hidden>Cargar mensajes anteriores</button>
+      </div>
+    </section>
+
+    <!-- CHAT INTERNO -->
+    <section id="tab-chat" class="tab-panel">
+      <div class="card chat-card">
+        <div id="chat-messages" class="chat-log chat-thread" aria-live="polite" aria-label="Mensajes de nuestro chat"></div>
+        <div class="center-row chat-more-row">
+          <button id="chat-more" class="btn btn-ghost btn-sm" hidden>Cargar mensajes anteriores</button>
+        </div>
+        <div id="chat-recording" class="chat-recording" hidden>
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span id="chat-recording-time">Grabando 0:00</span>
+          <span class="rec-spacer"></span>
+          <button type="button" id="chat-record-cancel" class="btn btn-ghost btn-sm">Cancelar</button>
+          <button type="button" id="chat-record-stop" class="btn btn-primary btn-sm">Detener</button>
+        </div>
+        <div id="chat-attachment-preview" class="chat-attachment-preview" hidden></div>
+        <form id="chat-form" class="composer">
+          <div class="composer-row">
+            <button type="button" id="chat-attach-btn" class="composer-icon-btn" title="Adjuntar foto, audio o archivo" aria-label="Adjuntar foto, audio o archivo">＋</button>
+            <input id="chat-file" type="file" hidden
+              accept="image/*,audio/*,video/*,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.zip,.rar,.7z">
+            <textarea id="chat-input" rows="1" maxlength="4000" placeholder="Escribe un mensaje..." aria-label="Escribir mensaje"></textarea>
+            <button type="button" id="chat-mic-btn" class="composer-icon-btn" title="Grabar nota de voz" aria-label="Grabar nota de voz">🎙</button>
+            <button type="submit" id="chat-send-btn" class="composer-send" title="Enviar" aria-label="Enviar" disabled>➤</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal: nuevo / editar recuerdo -->
+  <dialog id="memory-dialog" class="modal">
+    <form id="memory-form" class="modal-body">
+      <h2 id="memory-dialog-title">Nuevo recuerdo</h2>
+      <div class="chips" id="memory-type-picker">
+        <button type="button" class="chip active" data-new-type="text">✎ Nota</button>
+        <button type="button" class="chip" data-new-type="image">▣ Foto</button>
+        <button type="button" class="chip" data-new-type="audio">♪ Audio</button>
+        <button type="button" class="chip" data-new-type="video">▶ Vídeo</button>
+        <button type="button" class="chip" data-new-type="file">▤ Archivo</button>
+      </div>
+      <label class="field-label" for="memory-title">Título</label>
+      <input id="memory-title" class="input" maxlength="160" placeholder="Un título bonito (opcional)">
+
+      <div id="memory-file-wrap" hidden>
+        <label class="field-label" for="memory-file">Archivo</label>
+        <input id="memory-file" type="file">
+      </div>
+
+      <label class="field-label" for="memory-body">Texto</label>
+      <textarea id="memory-body" rows="5" maxlength="20000" placeholder="Cuéntalo aquí..."></textarea>
+
+      <div class="form-row">
+        <div>
+          <label class="field-label" for="memory-date">¿Cuándo fue?</label>
+          <input id="memory-date" type="date" class="input">
+        </div>
+        <div>
+          <label class="field-label" for="memory-tags">Etiquetas (separadas por coma)</label>
+          <input id="memory-tags" class="input" maxlength="300" placeholder="viaje, aniversario...">
+        </div>
+      </div>
+
+      <p id="memory-error" class="error-text"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="memory-cancel">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Visor de imagen / vídeo -->
+  <dialog id="viewer" class="modal viewer">
+    <button type="button" class="viewer-close" id="viewer-close" aria-label="Cerrar">✕</button>
+    <div id="viewer-content"></div>
+  </dialog>
+
+  <div id="emoji-picker" class="emoji-picker" role="menu" aria-label="Elegir reacción" hidden></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
